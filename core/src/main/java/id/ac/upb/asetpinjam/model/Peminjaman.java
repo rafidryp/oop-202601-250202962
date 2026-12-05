@@ -1,11 +1,10 @@
+
 package id.ac.upb.asetpinjam.model;
 
 import java.time.LocalDateTime;
 
-/**
- * Satu pengajuan peminjaman aset oleh seorang peminjam pada rentang waktu tertentu.
- * Konstruktor dan getter DISEDIAKAN dosen. Anda mengerjakan ubahStatus (minggu 9).
- */
+import id.ac.upb.asetpinjam.exception.StatusTidakSahException;
+
 public class Peminjaman {
 
     private final String id;
@@ -15,13 +14,22 @@ public class Peminjaman {
     private final LocalDateTime selesai;
     private StatusPeminjaman status = StatusPeminjaman.DIAJUKAN;
 
-    public Peminjaman(String id, Peminjam peminjam, Aset aset, LocalDateTime mulai, LocalDateTime selesai) {
-        if (id == null || id.isBlank() || peminjam == null || aset == null || mulai == null || selesai == null) {
-            throw new IllegalArgumentException("semua data peminjaman wajib diisi");
+    public Peminjaman(String id, Peminjam peminjam, Aset aset,
+            LocalDateTime mulai, LocalDateTime selesai) {
+
+        if (id == null || id.isBlank() || peminjam == null
+                || aset == null || mulai == null || selesai == null) {
+            throw new IllegalArgumentException(
+                    "semua data peminjaman wajib diisi"
+            );
         }
+
         if (!selesai.isAfter(mulai)) {
-            throw new IllegalArgumentException("waktu selesai harus setelah waktu mulai");
+            throw new IllegalArgumentException(
+                    "waktu selesai harus setelah waktu mulai"
+            );
         }
+
         this.id = id;
         this.peminjam = peminjam;
         this.aset = aset;
@@ -53,16 +61,44 @@ public class Peminjaman {
         return status;
     }
 
-    /** Dipakai DAO saat memuat data dari database. Tidak memvalidasi perpindahan. */
     public void setStatusDariPenyimpanan(StatusPeminjaman status) {
         this.status = status;
     }
 
-    /**
-     * TODO minggu 9: pindahkan ke status baru hanya jika perpindahan sah menurut
-     * docs/aturan-bisnis.md. Jika tidak sah, lempar StatusTidakSahException (dengan pesan jelas).
-     */
     public void ubahStatus(StatusPeminjaman baru) {
-        throw new UnsupportedOperationException("TODO minggu 9: Peminjaman.ubahStatus");
+
+        if (baru == null) {
+            throw new StatusTidakSahException(
+                    "Status asal " + status + " tidak dapat berpindah ke null"
+            );
+        }
+
+        boolean sah = switch (status) {
+            case DIAJUKAN ->
+                    baru == StatusPeminjaman.DISETUJUI
+                    || baru == StatusPeminjaman.DITOLAK;
+
+            case DISETUJUI ->
+                    baru == StatusPeminjaman.DIPINJAM
+                    || baru == StatusPeminjaman.DIBATALKAN;
+
+            case DIPINJAM ->
+                    baru == StatusPeminjaman.DIKEMBALIKAN
+                    || baru == StatusPeminjaman.TERLAMBAT;
+
+            case TERLAMBAT ->
+                    baru == StatusPeminjaman.DIKEMBALIKAN;
+
+            case DITOLAK, DIBATALKAN, DIKEMBALIKAN -> false;
+        };
+
+        if (!sah) {
+            throw new StatusTidakSahException(
+                    "Perpindahan status dari " + status
+                    + " ke " + baru + " tidak sah"
+            );
+        }
+
+        this.status = baru;
     }
 }

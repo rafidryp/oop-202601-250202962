@@ -1,11 +1,13 @@
+
 package id.ac.upb.asetpinjam.katalog;
 
-import id.ac.upb.asetpinjam.model.Aset;
-import id.ac.upb.asetpinjam.model.JenisAset;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Katalog aset di memori. tambah() dan semua() DISEDIAKAN; Anda mengerjakan dua overload cari() (minggu 4). */
+import id.ac.upb.asetpinjam.model.Aset;
+import id.ac.upb.asetpinjam.model.JenisAset;
+
+/** Katalog aset di memori. */
 public class KatalogAset {
 
     private final List<Aset> daftar = new ArrayList<>();
@@ -18,13 +20,28 @@ public class KatalogAset {
         return List.copyOf(daftar);
     }
 
-    /** TODO minggu 4: aset yang namanya memuat kata (tanpa membedakan huruf besar/kecil). */
+    /** Mencari aset berdasarkan nama tanpa membedakan huruf besar/kecil. */
     public List<Aset> cari(String kata) {
-        throw new UnsupportedOperationException("TODO minggu 4: cari(String)");
+        if (kata == null || kata.isBlank()) {
+            return List.of();
+        }
+
+        String pencarian = kata.trim().toLowerCase();
+
+        return daftar.stream()
+                .filter(aset -> aset.getNama() != null
+                        && aset.getNama().toLowerCase().contains(pencarian))
+                .toList();
     }
 
-    /** TODO minggu 4: seperti cari(kata) tetapi hanya untuk jenis yang diminta (overloading). */
+    /** Mencari aset berdasarkan nama dan jenis aset. */
     public List<Aset> cari(String kata, JenisAset jenis) {
-        throw new UnsupportedOperationException("TODO minggu 4: cari(String, JenisAset)");
+        if (jenis == null) {
+            return List.of();
+        }
+
+        return cari(kata).stream()
+                .filter(aset -> aset.getJenis() == jenis)
+                .toList();
     }
 }

@@ -5,6 +5,22 @@ bukan dari jawaban "benar".
 
 Format tiap entri:
 
+## Asumsi Perhitungan Denda
+
+1. Denda flat sebesar Rp1.000 per hari.
+2. Denda progresif memiliki tambahan Rp100
+   untuk setiap kenaikan hari keterlambatan.
+3. Denda 0 hari adalah Rp0.
+4. Hari keterlambatan tidak boleh bernilai negatif.
+
+Rumus denda progresif:
+
+D = 1000h + 100(h(h-1)/2)
+
+Keterangan:
+h = jumlah hari keterlambatan.
+D = total denda.
+
 ```
 ## A-NN: judul singkat
 - Pertanyaan: ...

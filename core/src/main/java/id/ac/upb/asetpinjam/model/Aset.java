@@ -1,8 +1,9 @@
+
 package id.ac.upb.asetpinjam.model;
 
 import id.ac.upb.asetpinjam.kontrak.DapatDipinjam;
 
-public class Aset implements DapatDipinjam {
+public abstract class Aset implements DapatDipinjam {
 
     private String kode;
     private String nama;
@@ -30,6 +31,14 @@ public class Aset implements DapatDipinjam {
         return nama;
     }
 
+    public void setNama(String nama) {
+        if (nama == null || nama.trim().isEmpty()) {
+            throw new IllegalArgumentException("Nama aset tidak boleh kosong");
+        }
+
+        this.nama = nama;
+    }
+
     public StatusAset getStatus() {
         return status;
     }
@@ -54,9 +63,22 @@ public class Aset implements DapatDipinjam {
         this.kondisi = kondisi;
     }
 
-    @Override
-    public boolean bisaDipinjam() {
-        return status == StatusAset.TERSEDIA
-                && kondisi == Kondisi.BAIK;
+  @Override
+public boolean bisaDipinjam() {
+    return status == StatusAset.TERSEDIA
+            && kondisi != Kondisi.RUSAK_BERAT;
+
     }
+
+    public long hitungDenda(int hari) {
+        if (hari < 0) {
+            throw new IllegalArgumentException(
+                    "Hari terlambat tidak boleh negatif"
+            );
+        }
+
+        return 10000L * hari;
+    }
+
+    public abstract JenisAset getJenis();
 }
